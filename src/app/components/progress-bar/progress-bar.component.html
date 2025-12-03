@@ -1,0 +1,13 @@
+<div class="progress-container">
+  <div class="progress" style="height: 25px;">
+    <div 
+      class="progress-bar" 
+      role="progressbar" 
+      [style.width.%]="percentage"
+      [attr.aria-valuenow]="percentage" 
+      aria-valuemin="0" 
+      aria-valuemax="100">
+      <span *ngIf="showLabel" class="progress-text">{{ percentage }}%</span>
+    </div>
+  </div>
+</div>

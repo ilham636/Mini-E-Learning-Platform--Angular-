@@ -1,0 +1,243 @@
+<div class="course-detail-page fade-in-up" *ngIf="course">
+  <div class="container mt-4 mb-5">
+    <!-- Header avec bouton retour -->
+    <div class="mb-4">
+      <button class="btn btn-outline-secondary rounded-pill px-4" routerLink="/">
+        <i class="bi bi-arrow-left me-2"></i>
+        Retour au catalogue
+      </button>
+    </div>
+
+    <div class="row g-4">
+      <!-- Sidebar avec infos du cours -->
+      <div class="col-lg-4">
+        <div class="course-info-sidebar">
+          <div class="card sticky-top" style="top: 20px;">
+            <div class="card-body p-4">
+              <div class="text-center mb-4">
+                <div class="course-icon mb-3">
+                  <i class="bi bi-book-fill"></i>
+                </div>
+                <h2 class="fw-bold mb-3" style="color: var(--text-primary); font-size: 1.5rem;">
+                  {{ course.title }}
+                </h2>
+              </div>
+
+              <!-- Progression -->
+              <div class="progress-section mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="fw-semibold text-muted small">Votre progression</span>
+                  <span class="fw-bold fs-5" [class.text-success]="progress === 100" [class.text-primary]="progress < 100">
+                    {{ progress }}%
+                  </span>
+                </div>
+                <app-progress-bar [percentage]="progress"></app-progress-bar>
+              </div>
+
+              <!-- Informations du cours -->
+              <div class="course-meta">
+                <div class="meta-item mb-3">
+                  <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-bar-chart me-2 text-primary"></i>
+                    <span class="fw-semibold small text-muted">Niveau</span>
+                  </div>
+                  <span class="badge rounded-pill px-3 py-2" [ngClass]="{
+                    'bg-success': course.level === 'Débutant',
+                    'bg-warning text-dark': course.level === 'Intermédiaire',
+                    'bg-danger': course.level === 'Avancé'
+                  }">
+                    <i class="bi bi-star-fill me-1"></i>
+                    {{ course.level }}
+                  </span>
+                </div>
+
+                <div class="meta-item mb-3">
+                  <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-clock me-2 text-primary"></i>
+                    <span class="fw-semibold small text-muted">Durée estimée</span>
+                  </div>
+                  <span class="fw-bold">{{ course.duration }}</span>
+                </div>
+
+                <div class="meta-item mb-3" *ngIf="course.category">
+                  <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-tag me-2 text-primary"></i>
+                    <span class="fw-semibold small text-muted">Catégorie</span>
+                  </div>
+                  <span class="badge bg-info rounded-pill px-3 py-2">
+                    {{ course.category }}
+                  </span>
+                </div>
+
+                <div class="meta-item">
+                  <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-list-check me-2 text-primary"></i>
+                    <span class="fw-semibold small text-muted">Nombre de leçons</span>
+                  </div>
+                  <span class="fw-bold">{{ course.lessons.length }} leçon{{ course.lessons.length > 1 ? 's' : '' }}</span>
+                </div>
+              </div>
+
+              <!-- Description -->
+              <div class="course-description mt-4 pt-4 border-top">
+                <h6 class="fw-bold mb-3">
+                  <i class="bi bi-info-circle me-2 text-primary"></i>
+                  À propos
+                </h6>
+                <p class="text-muted small mb-0" style="line-height: 1.6;">
+                  {{ course.description }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contenu principal -->
+      <div class="col-lg-8">
+
+        <!-- Liste des leçons -->
+        <div class="card mb-4">
+          <div class="card-header">
+            <div class="d-flex justify-content-between align-items-center">
+              <h3 class="mb-0 fw-bold d-flex align-items-center">
+                <i class="bi bi-list-check me-2 text-primary"></i>
+                Programme du cours
+              </h3>
+              <span class="badge bg-primary rounded-pill px-3">
+                {{ getCompletedLessonsCount() }}/{{ course.lessons.length }} terminées
+              </span>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <div class="lessons-list">
+              <div class="lesson-item" 
+                  *ngFor="let lesson of course.lessons; let i = index"
+                  [class.completed]="lesson.completed">
+                <div class="lesson-content">
+                  <div class="lesson-number-wrapper">
+                    <div class="lesson-number" [class.completed]="lesson.completed">
+                      <i *ngIf="lesson.completed" class="bi bi-check-lg"></i>
+                      <span *ngIf="!lesson.completed">{{ i + 1 }}</span>
+                    </div>
+                    <div class="lesson-connector" *ngIf="i < course.lessons.length - 1"></div>
+                  </div>
+                  <div class="lesson-details">
+                    <div class="lesson-header">
+                      <h5 class="lesson-title mb-1" [class.completed]="lesson.completed">
+                        {{ lesson.title }}
+                      </h5>
+                      <span *ngIf="lesson.completed" class="lesson-status-badge">
+                        <i class="bi bi-check-circle-fill me-1"></i>
+                        Complétée
+                      </span>
+                    </div>
+                    <button 
+                      class="btn btn-sm lesson-action-btn" 
+                      [ngClass]="lesson.completed ? 'btn-success' : 'btn-primary'"
+                      [disabled]="lesson.completed"
+                      (click)="markLessonCompleted(lesson.id)">
+                      <i *ngIf="lesson.completed" class="bi bi-check-lg me-1"></i>
+                      <i *ngIf="!lesson.completed" class="bi bi-play-circle me-1"></i>
+                      {{ lesson.completed ? 'Terminée' : 'Marquer comme terminée' }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiz -->
+        <div class="card quiz-card" *ngIf="course.quiz">
+          <div class="card-header">
+            <h3 class="mb-0 fw-bold d-flex align-items-center">
+              <i class="bi bi-trophy me-2 text-warning"></i>
+              Quiz Final
+            </h3>
+          </div>
+          <div class="card-body">
+            <!-- Écran d'introduction du quiz -->
+            <div *ngIf="!showQuiz && !quizSubmitted" class="quiz-intro text-center py-5">
+              <div class="quiz-icon mb-4">
+                <i class="bi bi-trophy-fill"></i>
+              </div>
+              <h4 class="fw-bold mb-3">Testez vos connaissances</h4>
+              <p class="text-muted mb-4" *ngIf="areAllLessonsCompleted()">
+                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                Excellent ! Vous avez terminé toutes les leçons. Passez le quiz pour valider vos connaissances.
+              </p>
+              <p class="text-muted mb-4" *ngIf="!areAllLessonsCompleted()">
+                Testez vos connaissances sur ce cours avec notre quiz interactif.
+              </p>
+              <div class="quiz-info mb-4 p-3 rounded" style="background: #f8fafc; display: inline-block;">
+                <small class="text-muted">
+                  <i class="bi bi-info-circle me-1"></i>
+                  {{ course.quiz.questions.length }} question{{ course.quiz.questions.length > 1 ? 's' : '' }} • Score minimum : 50%
+                </small>
+              </div>
+              <button class="btn btn-primary btn-lg rounded-pill px-5" (click)="showQuizSection()">
+                <i class="bi bi-play-circle me-2"></i>
+                Commencer le quiz
+              </button>
+            </div>
+
+            <!-- Quiz en cours -->
+            <div *ngIf="showQuiz && !quizSubmitted" class="quiz-content">
+              <div *ngFor="let question of course.quiz.questions; let qIndex = index" class="question-block mb-4">
+                <div class="question-header mb-4">
+                  <div class="d-flex align-items-center mb-3">
+                    <span class="question-number">{{ qIndex + 1 }}</span>
+                    <span class="question-count text-muted ms-2">
+                      Question {{ qIndex + 1 }} sur {{ course.quiz.questions.length }}
+                    </span>
+                  </div>
+                  <h5 class="question-text fw-bold mb-0">{{ question.text }}</h5>
+                </div>
+                <div class="options-list">
+                  <div class="option-item" *ngFor="let option of question.options; let i = index">
+                    <input 
+                      class="form-check-input" 
+                      type="radio" 
+                      [name]="'question-' + question.id"
+                      [id]="'q' + question.id + '-opt' + i"
+                      [value]="i"
+                      [(ngModel)]="quizAnswers[question.id]">
+                    <label class="option-label" [for]="'q' + question.id + '-opt' + i">
+                      <span class="option-letter">{{ getOptionLetter(i) }}</span>
+                      <span class="option-text">{{ option }}</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <div class="quiz-actions text-center mt-4 pt-4 border-top">
+                <button class="btn btn-primary btn-lg rounded-pill px-5" (click)="submitQuiz()">
+                  <i class="bi bi-send me-2"></i>
+                  Soumettre le quiz
+                </button>
+              </div>
+            </div>
+
+            <!-- Résultat du quiz -->
+            <div *ngIf="quizSubmitted" class="quiz-result">
+              <div class="result-header text-center mb-4" [ngClass]="quizScore >= 50 ? 'success' : 'failed'">
+                <div class="result-icon mb-3">
+                  <i [class]="quizScore >= 50 ? 'bi bi-trophy-fill' : 'bi bi-exclamation-triangle-fill'"></i>
+                </div>
+                <h3 class="fw-bold mb-2">Résultat : {{ quizScore }}%</h3>
+                <div class="result-message">
+                  <p class="mb-0" *ngIf="quizScore >= 50">
+                    <strong>Félicitations !</strong> Vous avez réussi le quiz avec succès.
+                  </p>
+                  <p class="mb-0" *ngIf="quizScore < 50">
+                    Vous n'avez pas atteint le score minimum (50%). Réessayez pour améliorer votre score !
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

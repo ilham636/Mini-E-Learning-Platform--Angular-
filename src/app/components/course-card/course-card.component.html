@@ -1,0 +1,32 @@
+<div class="course-card card h-100 border-0">
+  <div class="card-body p-4">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+      <h5 class="card-title mb-0 fw-bold text-dark">{{ course.title }}</h5>
+      <span class="badge rounded-pill px-3 py-2" [ngClass]="{
+        'bg-success': course.level === 'Débutant',
+        'bg-warning text-dark': course.level === 'Intermédiaire',
+        'bg-danger': course.level === 'Avancé'
+      }">
+        <i class="bi bi-star-fill me-1"></i>
+        {{ course.level }}
+      </span>
+    </div>
+    <p class="card-text text-muted mb-4" style="min-height: 60px;">{{ course.description }}</p>
+    <div class="d-flex justify-content-between align-items-center mt-auto">
+      <div class="d-flex align-items-center gap-3">
+        <small class="text-muted d-flex align-items-center">
+          <i class="bi bi-clock me-1"></i>
+          {{ course.duration }}
+        </small>
+        <small class="text-muted d-flex align-items-center" *ngIf="course.category">
+          <i class="bi bi-tag me-1"></i>
+          {{ course.category }}
+        </small>
+      </div>
+      <a [routerLink]="['/course', course.id]" class="btn btn-primary btn-sm rounded-pill px-4">
+        <i class="bi bi-arrow-right me-1"></i>
+        Détails
+      </a>
+    </div>
+  </div>
+</div>
